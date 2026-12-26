@@ -1,0 +1,6 @@
+*.exe
+*.pdb
+*.zip
+build/
+.dot-publish-stage/
+LOCAL-NOTES.md

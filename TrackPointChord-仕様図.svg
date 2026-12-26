@@ -1,0 +1,213 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1640" viewBox="0 0 1900 1640" role="img" aria-labelledby="title desc"><title id="title">TrackPoint Chord 仕様図</title><desc id="desc">物理ボタンからHID、Raw Inputと低レベルフック、左右同時押し・中ボタン処理、SendInputを通る信号経路と状態機械</desc><defs><marker id="a-blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L8,4 L0,8 z" fill="#37698F"/></marker><marker id="a-purple" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L8,4 L0,8 z" fill="#7662A3"/></marker><marker id="a-green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L8,4 L0,8 z" fill="#3D8064"/></marker><marker id="a-orange" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L8,4 L0,8 z" fill="#B97723"/></marker><marker id="a-grey" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L8,4 L0,8 z" fill="#8293A4"/></marker></defs><g font-family="Yu Gothic UI, Meiryo, Noto Sans CJK JP, sans-serif"><rect width="1900" height="1640" fill="#FFFFFF"/>
+<text x="30" y="48" font-size="31" font-weight="700" fill="#1D2A3A" text-anchor="start">TrackPoint Chord | 入力信号の経路と状態機械</text>
+<text x="32" y="79" font-size="17" font-weight="500" fill="#52677C" text-anchor="start">KT-1255 Bluetooth（17EF:6048）  /  現行版 2026-12-26 15:43  /  250 ms 同時押し・左右共通</text>
+<rect x="25" y="106" width="325" height="735" rx="16" fill="#F0F6FB" stroke="#83A8C9" stroke-width="2"/>
+<text x="43" y="136" font-size="23" font-weight="700" fill="#37698F" text-anchor="start">01 物理入力・FW</text>
+<text x="43" y="159" font-size="15" font-weight="400" fill="#37698F" text-anchor="start">Lenovo Compact Keyboard</text>
+<rect x="370" y="106" width="365" height="735" rx="16" fill="#F4F0FA" stroke="#A79CC8" stroke-width="2"/>
+<text x="388" y="136" font-size="23" font-weight="700" fill="#7662A3" text-anchor="start">02 Windows 入力</text>
+<text x="388" y="159" font-size="15" font-weight="400" fill="#7662A3" text-anchor="start">HIDスタック／Raw Input／hook</text>
+<rect x="755" y="106" width="820" height="735" rx="16" fill="#ECF8F1" stroke="#8BB9A2" stroke-width="2"/>
+<text x="773" y="136" font-size="23" font-weight="700" fill="#3D8064" text-anchor="start">03 TrackPointChord.exe</text>
+<text x="773" y="159" font-size="15" font-weight="400" fill="#3D8064" text-anchor="start">C# / WinForms NativeWindow（ユーザー空間）</text>
+<rect x="1595" y="106" width="280" height="735" rx="16" fill="#FFF5E7" stroke="#D8AE6B" stroke-width="2"/>
+<text x="1613" y="136" font-size="23" font-weight="700" fill="#B97723" text-anchor="start">04 Windows 出力</text>
+<text x="1613" y="159" font-size="15" font-weight="400" fill="#B97723" text-anchor="start">通常マウス入力として配送</text>
+<polyline points="325,251 393,251" fill="none" stroke="#37698F" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#a-blue)"/>
+<polyline points="325,577 393,577" fill="none" stroke="#37698F" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#a-blue)"/>
+<polyline points="325,720 393,720" fill="none" stroke="#37698F" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#a-blue)"/>
+<polyline points="552,325 552,345" fill="none" stroke="#7662A3" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#a-purple)"/>
+<polyline points="713,257 780,257" fill="none" stroke="#7662A3" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#a-purple)"/>
+<polyline points="713,415 780,415" fill="none" stroke="#7662A3" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#a-purple)"/>
+<polyline points="954,325 954,345" fill="none" stroke="#3D8064" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#a-green)"/>
+<polyline points="1132,415 1154,415" fill="none" stroke="#3D8064" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#a-green)"/>
+<polyline points="1132,253 1154,253" fill="none" stroke="#3D8064" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#a-green)"/>
+<polyline points="1553,333 1620,333" fill="none" stroke="#B97723" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#a-orange)"/>
+<polyline points="713,580 780,580" fill="none" stroke="#7662A3" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#a-purple)"/>
+<polyline points="1132,580 1154,580" fill="none" stroke="#3D8064" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#a-green)"/>
+<polyline points="1553,580 1620,580" fill="none" stroke="#B97723" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#a-orange)"/>
+<polyline points="713,723 780,723" fill="none" stroke="#7662A3" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#a-purple)"/>
+<polyline points="1132,723 1154,723" fill="none" stroke="#3D8064" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#a-green)"/>
+<polyline points="1553,723 1620,723" fill="none" stroke="#B97723" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#a-orange)"/>
+<polyline points="1132,464 1143,464 1143,497 1585,497 1585,429 1620,429" fill="none" stroke="#8293A4" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5" marker-end="url(#a-grey)"/>
+<rect x="1295" y="488" width="130" height="25" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="1360" y="505" font-size="15" font-weight="600" fill="#8293A4" text-anchor="middle">対象外／許可なし</text>
+<rect x="49" y="190" width="276" height="135" rx="11" fill="#F0F6FB" stroke="#83A8C9" stroke-width="1.6"/>
+<text x="63" y="218" font-size="19" font-weight="700" fill="#37698F" text-anchor="start">左右ボタン／通常移動</text>
+<text x="63" y="243" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">物理 L・R スイッチ</text>
+<text x="63" y="265" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">TrackPoint の通常 XY</text>
+<text x="63" y="287" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">中ボタンを押していない時</text>
+<rect x="49" y="515" width="276" height="125" rx="11" fill="#F0F6FB" stroke="#83A8C9" stroke-width="1.6"/>
+<text x="63" y="543" font-size="19" font-weight="700" fill="#37698F" text-anchor="start">中ボタンの押下・解放</text>
+<text x="63" y="568" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">物理中ボタンの状態</text>
+<text x="63" y="590" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">通常XYとは別のHID報告</text>
+<rect x="49" y="660" width="276" height="135" rx="11" fill="#FFF1D6" stroke="#D49A42" stroke-width="1.6"/>
+<text x="63" y="688" font-size="19" font-weight="700" fill="#B97723" text-anchor="start">中ボタン＋TrackPoint</text>
+<text x="63" y="713" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">FWが方向・量をスクロール化</text>
+<text x="63" y="735" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">通常マウスXYは送られない</text>
+<text x="63" y="757" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">（今回の実機観測）</text>
+<rect x="393" y="190" width="320" height="135" rx="11" fill="#F4F0FA" stroke="#A79CC8" stroke-width="1.6"/>
+<text x="407" y="218" font-size="19" font-weight="700" fill="#7662A3" text-anchor="start">標準マウス HID / COL02</text>
+<text x="407" y="243" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">report 0x02 → RAWMOUSE</text>
+<text x="407" y="265" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">usButtonFlags &amp; 1/2/4/8</text>
+<text x="407" y="287" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">lLastX・lLastY（相対カウント）</text>
+<rect x="393" y="345" width="320" height="140" rx="11" fill="#F4F0FA" stroke="#A79CC8" stroke-width="1.6"/>
+<text x="407" y="373" font-size="19" font-weight="700" fill="#7662A3" text-anchor="start">低レベルマウスフック</text>
+<text x="407" y="398" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">SetWindowsHookEx(14, …)</text>
+<text x="407" y="420" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">WH_MOUSE_LL → HookFn</text>
+<text x="407" y="442" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">WM_LBUTTON / RBUTTON DOWN・UP</text>
+<text x="407" y="464" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">WM_MOUSEMOVE / injected flag</text>
+<rect x="393" y="515" width="320" height="125" rx="11" fill="#F4F0FA" stroke="#A79CC8" stroke-width="1.6"/>
+<text x="407" y="543" font-size="19" font-weight="700" fill="#7662A3" text-anchor="start">ベンダー HID / COL07</text>
+<text x="407" y="568" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">Usage Page 0xFF00 / Usage 1</text>
+<text x="407" y="590" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">report 0x15：物理中ボタン</text>
+<text x="407" y="612" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">Usage 0xFB の有無</text>
+<rect x="393" y="660" width="320" height="135" rx="11" fill="#F4F0FA" stroke="#A79CC8" stroke-width="1.6"/>
+<text x="407" y="688" font-size="19" font-weight="700" fill="#7662A3" text-anchor="start">ベンダー HID / COL08</text>
+<text x="407" y="713" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">Usage Page 0xFF10 / Usage 1</text>
+<text x="407" y="735" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">report 0x16（3バイト）</text>
+<text x="407" y="757" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">[22, signed X, signed Y]</text>
+<rect x="780" y="190" width="352" height="135" rx="11" fill="#FFFFFF" stroke="#8BB9A2" stroke-width="1.6"/>
+<text x="794" y="218" font-size="19" font-weight="700" fill="#3D8064" text-anchor="start">WM_INPUT → WndProc</text>
+<text x="794" y="243" font-size="14" font-weight="400" fill="#1D2A3A" text-anchor="start">RegisterRawInputDevices：1/2, FF00/1, FF10/1</text>
+<text x="794" y="265" font-size="14" font-weight="400" fill="#1D2A3A" text-anchor="start">GetRawInputData(RID_INPUT=0x10000003)</text>
+<text x="794" y="287" font-size="14" font-weight="400" fill="#1D2A3A" text-anchor="start">Kind(): GetRawInputDeviceInfo</text>
+<text x="794" y="309" font-size="14" font-weight="400" fill="#1D2A3A" text-anchor="start">17EF / 6048 と COL 番号で判別</text>
+<rect x="780" y="345" width="352" height="140" rx="11" fill="#FFFFFF" stroke="#8BB9A2" stroke-width="1.6"/>
+<text x="794" y="373" font-size="19" font-weight="700" fill="#3D8064" text-anchor="start">HookFn / RawButton / Match</text>
+<text x="794" y="398" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">低レベルイベントとRaw報告を照合</text>
+<text x="794" y="420" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">同種イベント・時刻差 ≤45 ms</text>
+<text x="794" y="442" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">対象ボタンを一時捕捉</text>
+<text x="794" y="464" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">一致せず35 ms経過 → 通常転送</text>
+<rect x="1154" y="190" width="399" height="295" rx="11" fill="#FFFFFF" stroke="#8BB9A2" stroke-width="1.6"/>
+<text x="1168" y="218" font-size="19" font-weight="700" fill="#3D8064" text-anchor="start">左右同時押し：ChordButtons</text>
+<text x="1168" y="243" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">左右どちらも同じ状態機械（下段）</text>
+<text x="1168" y="265" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">TargetButton(msg, hook時刻) → Input()</text>
+<text x="1168" y="287" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">通常 XY → Move()（通常時は通過）</text>
+<text x="1168" y="309" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">両押し時：Move(dx,dy) をホイールに変換</text>
+<text x="1168" y="331" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">X/Y各24カウント蓄積ごとに ±120</text>
+<text x="1168" y="353" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">HookFn：対象の物理カーソル移動を抑制</text>
+<text x="1168" y="375" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">両方解放までスクロール状態</text>
+<text x="1168" y="397" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">通常クリック／ドラッグは Forward()</text>
+<rect x="780" y="515" width="352" height="125" rx="11" fill="#FFFFFF" stroke="#8BB9A2" stroke-width="1.6"/>
+<text x="794" y="543" font-size="19" font-weight="700" fill="#3D8064" text-anchor="start">Prep() / HidP_GetUsages()</text>
+<text x="794" y="568" font-size="14" font-weight="400" fill="#1D2A3A" text-anchor="start">GetRawInputDeviceInfoW(RIDI_PREPARSEDDATA)</text>
+<text x="794" y="590" font-size="14" font-weight="400" fill="#1D2A3A" text-anchor="start">HidP_GetUsages(0, 0xFF00, …)</text>
+<text x="794" y="612" font-size="14" font-weight="400" fill="#1D2A3A" text-anchor="start">Usage 0xFB があれば押下</text>
+<rect x="1154" y="515" width="399" height="125" rx="11" fill="#FFFFFF" stroke="#8BB9A2" stroke-width="1.6"/>
+<text x="1168" y="543" font-size="19" font-weight="700" fill="#3D8064" text-anchor="start">Middle(bool down)</text>
+<text x="1168" y="568" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">押下：Emit(0x20) / 解放：Emit(0x40)</text>
+<text x="1168" y="590" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">押下中は時刻精度 timeBeginPeriod(1)</text>
+<text x="1168" y="612" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">解放前に残り移動をFlush</text>
+<rect x="780" y="660" width="352" height="135" rx="11" fill="#FFFFFF" stroke="#8BB9A2" stroke-width="1.6"/>
+<text x="794" y="688" font-size="19" font-weight="700" fill="#3D8064" text-anchor="start">report 0x16 → signed byte</text>
+<text x="794" y="713" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">X = (sbyte)report[1]</text>
+<text x="794" y="735" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">Y = −(sbyte)report[2]</text>
+<text x="794" y="757" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">middle / syntheticMiddle が有効時のみ</text>
+<text x="794" y="779" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">MotionEvent(x,y) 呼び出し</text>
+<rect x="1154" y="660" width="399" height="135" rx="11" fill="#FFFFFF" stroke="#8BB9A2" stroke-width="1.6"/>
+<text x="1168" y="688" font-size="19" font-weight="700" fill="#3D8064" text-anchor="start">MotionSegment：近似＋分割</text>
+<text x="1168" y="713" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">6 × X / Y に変換（元XYの復元ではない）</text>
+<text x="1168" y="735" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">初回 約1/3 即時、残りを6–22 msへ分割</text>
+<text x="1168" y="757" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">Threading.Timer → PostMessage(0x8041)</text>
+<text x="1168" y="779" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">Advance / Flush → EmitFine(dx,dy)</text>
+<rect x="1620" y="267" width="230" height="125" rx="11" fill="#FFF5E7" stroke="#D8AE6B" stroke-width="1.6"/>
+<text x="1634" y="295" font-size="19" font-weight="700" fill="#B97723" text-anchor="start">Emit() → SendInput</text>
+<text x="1634" y="320" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">通常 L/R：2/4, 8/16</text>
+<text x="1634" y="342" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">縦wheel：0x800</text>
+<text x="1634" y="364" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">横wheel：0x1000</text>
+<rect x="1620" y="405" width="230" height="82" rx="11" fill="#FFFFFF" stroke="#C9D6E3" stroke-width="1.6"/>
+<text x="1634" y="433" font-size="19" font-weight="700" fill="#52677C" text-anchor="start">CallNextHookEx</text>
+<text x="1634" y="458" font-size="14" font-weight="400" fill="#1D2A3A" text-anchor="start">通常・対象外処理を通す</text>
+<rect x="1620" y="515" width="230" height="125" rx="11" fill="#FFF5E7" stroke="#D8AE6B" stroke-width="1.6"/>
+<text x="1634" y="543" font-size="19" font-weight="700" fill="#B97723" text-anchor="start">SendInput</text>
+<text x="1634" y="568" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">0x20 中ボタンDOWN</text>
+<text x="1634" y="590" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">0x40 中ボタンUP</text>
+<text x="1634" y="612" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">アプリ標準の中ドラッグ</text>
+<rect x="1620" y="660" width="230" height="135" rx="11" fill="#FFF5E7" stroke="#D8AE6B" stroke-width="1.6"/>
+<text x="1634" y="688" font-size="19" font-weight="700" fill="#B97723" text-anchor="start">SendInput</text>
+<text x="1634" y="713" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">0x2001 相対XY移動</text>
+<text x="1634" y="735" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">mouseData・flags 指定</text>
+<text x="1634" y="757" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">dwExtraInfo=0x54504348</text>
+<text x="1634" y="779" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">自分の注入は再処理しない</text>
+<text x="50" y="822" font-size="14" font-weight="500" fill="#52677C" text-anchor="start">※ FW内部未解析。Bluetooth HID報告は実機確認。</text>
+<text x="784" y="822" font-size="14" font-weight="500" fill="#52677C" text-anchor="start">入力を通常のWindowsマウスイベントに変換。キーボードのキー入力は捕捉・記録しない。</text>
+<text x="1621" y="822" font-size="15" font-weight="700" fill="#B97723" text-anchor="start">出力先：前面アプリ</text>
+<rect x="25" y="862" width="1850" height="530" rx="16" fill="#F4F8FB" stroke="#C9D6E3" stroke-width="2"/>
+<text x="43" y="892" font-size="23" font-weight="700" fill="#52677C" text-anchor="start">05 左右ボタンの状態遷移（左右共通）</text>
+<text x="43" y="915" font-size="15" font-weight="400" fill="#52677C" text-anchor="start">250 ms：最初のDOWNは即送信し、そのボタンを保持したまま反対側を押す猶予。送信済みのクリック動作は取り消せない。</text>
+<polyline points="315,1016 385,1016" fill="none" stroke="#3D8064" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#a-green)"/>
+<rect x="304.5" y="927" width="91" height="24" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="350" y="945" font-size="15" font-weight="600" fill="#3D8064" text-anchor="middle">先にL/R押下</text>
+<polyline points="710,1007 747,1007 747,968 800,968" fill="none" stroke="#3D8064" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#a-green)"/>
+<rect x="708" y="926" width="78" height="24" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="747" y="944" font-size="15" font-weight="600" fill="#3D8064" text-anchor="middle">反対側を押す</text>
+<polyline points="710,1023 747,1023 747,1130 800,1130" fill="none" stroke="#3D8064" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#a-green)"/>
+<rect x="715" y="1090" width="66" height="24" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="748" y="1108" font-size="15" font-weight="600" fill="#3D8064" text-anchor="middle">先に離す</text>
+<polyline points="710,1047 735,1047 735,1270 800,1270" fill="none" stroke="#3D8064" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#a-green)"/>
+<rect x="690.5" y="1229" width="91" height="24" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="736" y="1247" font-size="15" font-weight="600" fill="#3D8064" text-anchor="middle">猶予経過</text>
+<polyline points="1160,973 1230,973" fill="none" stroke="#3D8064" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#a-green)"/>
+<polyline points="1160,1130 1230,1130" fill="none" stroke="#3D8064" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#a-green)"/>
+<polyline points="1160,1270 1230,1270" fill="none" stroke="#3D8064" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#a-green)"/>
+<rect x="50" y="960" width="265" height="112" rx="11" fill="#FFFFFF" stroke="#C9D6E3" stroke-width="1.6"/>
+<text x="64" y="988" font-size="19" font-weight="700" fill="#52677C" text-anchor="start">S0 待機</text>
+<text x="64" y="1013" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">Held=0</text>
+<text x="64" y="1035" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">Forwarded=0</text>
+<text x="64" y="1057" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">スクロールなし</text>
+<rect x="385" y="960" width="325" height="140" rx="11" fill="#FFFFFF" stroke="#8BB9A2" stroke-width="1.6"/>
+<text x="399" y="988" font-size="19" font-weight="700" fill="#3D8064" text-anchor="start">S1 先押し即時送信</text>
+<text x="399" y="1013" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">Held=L または R</text>
+<text x="399" y="1035" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">Forwarded=L または R</text>
+<text x="399" y="1057" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">Input() → DOWNを即時送信</text>
+<text x="399" y="1079" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">firstAt=押下時刻（猶予判定のみ）</text>
+<rect x="800" y="908" width="360" height="130" rx="11" fill="#FFFFFF" stroke="#8BB9A2" stroke-width="1.6"/>
+<text x="814" y="936" font-size="19" font-weight="700" fill="#3D8064" text-anchor="start">S2 両押しスクロール</text>
+<text x="814" y="961" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">反対側押下かつ ≤250 ms</text>
+<text x="814" y="983" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">Forwarded=0, Active=true</text>
+<text x="814" y="1005" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">先ボタンUP送信／次ボタンDOWN抑制</text>
+<rect x="1230" y="908" width="615" height="130" rx="11" fill="#FFFFFF" stroke="#8BB9A2" stroke-width="1.6"/>
+<text x="1244" y="936" font-size="19" font-weight="700" fill="#3D8064" text-anchor="start">スクロール中の継続・終了</text>
+<text x="1244" y="961" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">Move(): 24相対カウントごとにwheel ±120を送る</text>
+<text x="1244" y="983" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">片方を離しても状態継続 → 両方離したらS0</text>
+<text x="1244" y="1005" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">保持中に再押下しても通常クリックにはしない</text>
+<rect x="800" y="1075" width="360" height="120" rx="11" fill="#FFFFFF" stroke="#8BB9A2" stroke-width="1.6"/>
+<text x="814" y="1103" font-size="19" font-weight="700" fill="#3D8064" text-anchor="start">S3 通常クリック解放</text>
+<text x="814" y="1128" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">物理ボタン解放時</text>
+<text x="814" y="1150" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">Input() → UPを即時送信</text>
+<text x="814" y="1172" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">押下時にDOWNを送信済み</text>
+<rect x="1230" y="1075" width="615" height="120" rx="11" fill="#FFF5E7" stroke="#D8AE6B" stroke-width="1.6"/>
+<text x="1244" y="1103" font-size="19" font-weight="700" fill="#B97723" text-anchor="start">OSの通常クリック → S0</text>
+<text x="1244" y="1128" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">左右とも同じタイミングで送信</text>
+<text x="1244" y="1150" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">右先行ではメニューが出る場合あり（許容）</text>
+<rect x="800" y="1210" width="360" height="132" rx="11" fill="#FFFFFF" stroke="#8BB9A2" stroke-width="1.6"/>
+<text x="814" y="1238" font-size="19" font-weight="700" fill="#3D8064" text-anchor="start">S4 通常ドラッグ／長押し</text>
+<text x="814" y="1263" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">押下時から通常ドラッグ可能</text>
+<text x="814" y="1285" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">250 msを超えたら同時判定しない</text>
+<text x="814" y="1307" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">以後、通常の物理移動を通す</text>
+<rect x="1230" y="1210" width="615" height="132" rx="11" fill="#FFF5E7" stroke="#D8AE6B" stroke-width="1.6"/>
+<text x="1244" y="1238" font-size="19" font-weight="700" fill="#B97723" text-anchor="start">通常押下を維持 → 解放でUP → S0</text>
+<text x="1244" y="1263" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">250 ms経過後の反対ボタンは通常動作</text>
+<text x="1244" y="1285" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">判定猶予内はドラッグ中でも両押しへ切り替える</text>
+<text x="1244" y="1307" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">中ボタンはこの状態機械と独立</text>
+<text x="50" y="1369" font-size="16" font-weight="500" fill="#52677C" text-anchor="start">状態の色：緑＝TrackPointChord内の処理、橙＝Windowsへの入力注入、灰＝通常通過。先押しの即時送信を優先し、右先行の競合を許容。</text>
+<rect x="25" y="1410" width="1850" height="210" rx="16" fill="#F4F8FB" stroke="#C9D6E3" stroke-width="2"/>
+<text x="43" y="1440" font-size="23" font-weight="700" fill="#52677C" text-anchor="start">06 動作条件と復元</text>
+<text x="43" y="1463" font-size="15" font-weight="400" fill="#52677C" text-anchor="start">構成・安全条件／関数・設定の境界</text>
+<rect x="50" y="1474" width="570" height="125" rx="11" fill="#F0F6FB" stroke="#83A8C9" stroke-width="1.6"/>
+<text x="64" y="1502" font-size="19" font-weight="700" fill="#37698F" text-anchor="start">Lenovo側（ユーザー設定）</text>
+<text x="64" y="1527" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">Preferred Scrolling：オン（FF00/FF10報告に必要）</text>
+<text x="64" y="1549" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">HScrollFun.exe：停止、HKLM Run 32/64bit aHScrollutility 無効</text>
+<text x="64" y="1571" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">ThinkPadKBSvc：従来状態（Automatic / Running）維持</text>
+<rect x="640" y="1474" width="590" height="125" rx="11" fill="#F4F0FA" stroke="#A79CC8" stroke-width="1.6"/>
+<text x="654" y="1502" font-size="19" font-weight="700" fill="#7662A3" text-anchor="start">対象の切り分け・例外</text>
+<text x="654" y="1527" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">Raw Device ID＋直前移動で対象を判別。別マウスは通過優先。</text>
+<text x="654" y="1549" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">前面アプリのトークン昇格はGetTokenInformationで確認。</text>
+<text x="654" y="1571" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">管理者アプリ・切替直後は変換されない場合あり。</text>
+<rect x="1250" y="1474" width="595" height="125" rx="11" fill="#FFFFFF" stroke="#8BB9A2" stroke-width="1.6"/>
+<text x="1264" y="1502" font-size="19" font-weight="700" fill="#3D8064" text-anchor="start">インストール・復元・終了</text>
+<text x="1264" y="1527" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">Install.exe：現行本体をHKCU Runへ登録し自動起動</text>
+<text x="1264" y="1549" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">Uninstall.exe：登録解除・Lenovo設定を復元</text>
+<text x="1264" y="1571" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">Pause / Exit / HID消失 → ResetInput / Disposeで押下解放</text>
+</g></svg>
