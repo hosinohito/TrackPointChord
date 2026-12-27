@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1640" viewBox="0 0 1900 1640" role="img" aria-labelledby="title desc"><title id="title">TrackPoint Chord 仕様図</title><desc id="desc">物理ボタンからHID、Raw Inputと低レベルフック、左右同時押し・中ボタン処理、SendInputを通る信号経路と状態機械</desc><defs><marker id="a-blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L8,4 L0,8 z" fill="#37698F" /></marker><marker id="a-purple" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L8,4 L0,8 z" fill="#7662A3" /></marker><marker id="a-green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L8,4 L0,8 z" fill="#3D8064" /></marker><marker id="a-orange" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L8,4 L0,8 z" fill="#B97723" /></marker><marker id="a-grey" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L8,4 L0,8 z" fill="#8293A4" /></marker></defs><g font-family="Yu Gothic UI, Meiryo, Noto Sans CJK JP, sans-serif"><rect width="1900" height="1640" fill="#FFFFFF" />
 <text x="30" y="48" font-size="31" font-weight="700" fill="#1D2A3A" text-anchor="start">TrackPoint Chord | 入力信号の経路と状態機械</text>
-<text x="32" y="79" font-size="17" font-weight="500" fill="#52677C" text-anchor="start">KT-1255 Bluetooth（17EF:6048）  /  v1.0.1  /  250 ms 同時押し・通常クリック直接通過</text>
+<text x="32" y="79" font-size="17" font-weight="500" fill="#52677C" text-anchor="start">KT-1255 Bluetooth（17EF:6048）  /  v1.0.2  /  250 ms 同時押し・通常クリック直接通過</text>
 <rect x="25" y="106" width="325" height="735" rx="16" fill="#F0F6FB" stroke="#83A8C9" stroke-width="2" />
 <text x="43" y="136" font-size="23" font-weight="700" fill="#37698F" text-anchor="start">01 物理入力・FW</text>
 <text x="43" y="159" font-size="15" font-weight="400" fill="#37698F" text-anchor="start">Lenovo Compact Keyboard</text>
@@ -75,7 +75,7 @@
 <text x="794" y="309" font-size="14" font-weight="400" fill="#1D2A3A" text-anchor="start">17EF / 6048 と COL 番号で判別</text>
 <rect x="780" y="345" width="352" height="140" rx="11" fill="#FFFFFF" stroke="#8BB9A2" stroke-width="1.6" />
 <text x="794" y="373" font-size="19" font-weight="700" fill="#3D8064" text-anchor="start">HookFn / RawButton</text>
-<text x="794" y="398" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">Raw報告で物理押下と対象を確認</text>
+<text x="794" y="398" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">Raw報告で物理押下・解放を追跡</text>
 <text x="794" y="420" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">先行押下のRaw照合 ≤45 ms</text>
 <text x="794" y="442" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">通常押下・解放は直接通過</text>
 <text x="794" y="464" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">GetAsyncKeyStateで先行押下確認</text>
@@ -170,7 +170,7 @@
 <rect x="1230" y="908" width="615" height="130" rx="11" fill="#FFFFFF" stroke="#8BB9A2" stroke-width="1.6" />
 <text x="1244" y="936" font-size="19" font-weight="700" fill="#3D8064" text-anchor="start">スクロール中の継続・終了</text>
 <text x="1244" y="961" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">Move(): 24相対カウントごとにwheel ±120を送る</text>
-<text x="1244" y="983" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">片方を離しても状態継続 → 両方離したらS0</text>
+<text x="1244" y="983" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">両方の物理解放 → S0（Rawでも解除）</text>
 <text x="1244" y="1005" font-size="16" font-weight="400" fill="#1D2A3A" text-anchor="start">新しい押下は通常通過し、同時状態を取消</text>
 <rect x="800" y="1075" width="360" height="120" rx="11" fill="#FFFFFF" stroke="#8BB9A2" stroke-width="1.6" />
 <text x="814" y="1103" font-size="19" font-weight="700" fill="#3D8064" text-anchor="start">S3 通常クリック解放</text>
@@ -202,7 +202,7 @@
 <text x="64" y="1571" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">ThinkPadKBSvc：従来状態（Automatic / Running）維持</text>
 <rect x="640" y="1474" width="590" height="125" rx="11" fill="#F4F0FA" stroke="#A79CC8" stroke-width="1.6" />
 <text x="654" y="1502" font-size="19" font-weight="700" fill="#7662A3" text-anchor="start">対象の切り分け・例外</text>
-<text x="654" y="1527" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">Raw Device ID＋物理押下＋GetAsyncKeyStateで判定。</text>
+<text x="654" y="1527" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">Raw物理解放でもスクロール解除・保留wheel破棄。</text>
 <text x="654" y="1549" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">前面アプリのトークン昇格はGetTokenInformationで確認。</text>
 <text x="654" y="1571" font-size="15" font-weight="400" fill="#1D2A3A" text-anchor="start">管理者アプリ・切替直後は変換されない場合あり。</text>
 <rect x="1250" y="1474" width="595" height="125" rx="11" fill="#FFFFFF" stroke="#8BB9A2" stroke-width="1.6" />

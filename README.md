@@ -49,7 +49,7 @@ Uninstall.exe は本体・自動起動を解除し、既知のLenovo専用スク
 | COL07: FF00 | Report 0x15：中ボタン状態、Usage 0xFB | HidP_GetUsagesで判定し、中ボタンDOWN/UPをSendInput |
 | COL08: FF10 | Report 0x16：符号付き2軸スクロール量 | 6相対カウント/単位へ近似変換し、SendInputの相対XYに変換 |
 
-RegisterRawInputDevices、GetRawInputData、GetRawInputDeviceInfo、HidP_GetUsages、SetWindowsHookEx、CallNextHookEx、GetAsyncKeyState、PostMessage、SendInput を使用する。通常の左右ボタンはCallNextHookExへ直接通過。先行ボタンの対象Raw状態とGetAsyncKeyStateが一致し、同時押しが成立した時だけ後発ボタンのDOWN/UPを対で抑制する。左先行では低レベルフックの復帰後、PostMessageで起動したworkerから左UPをSendInputし、解放までwheelを保留する。右先行は早期UPを送らない。解除後の物理先行UPは常に通過。スクロール中のみ物理ポインター移動を抑制し、対象TrackPointのRaw XYからwheelを生成する。
+RegisterRawInputDevices、GetRawInputData、GetRawInputDeviceInfo、HidP_GetUsages、SetWindowsHookEx、CallNextHookEx、GetAsyncKeyState、PostMessage、SendInput を使用する。通常の左右ボタンはCallNextHookExへ直接通過。先行ボタンの対象Raw状態とGetAsyncKeyStateが一致し、同時押しが成立した時だけ後発ボタンのDOWN/UPを対で抑制する。左先行では低レベルフックの復帰後、PostMessageで起動したworkerから左UPをSendInputし、解放までwheelを保留する。右先行は早期UPを送らない。解除後の物理先行UPは常に通過。スクロール中のみ物理ポインター移動を抑制し、対象TrackPointのRaw XYからwheelを生成する。Raw Inputによる物理左右ボタンの状態とフックのイベント抑制状態を別々に管理し、物理ボタンが両方離れたらフック側のUPが欠落してもスクロールを解除する。保留中のwheelは破棄し、遅れて届く抑制対象UPは追跡する。
 
 中ボタンを物理的に保持すると、対象のキーボードは通常XYをそのまま送らず、FF10のスクロール量として報告する。したがって中ドラッグの移動を元のセンサー精度で完全復元することはできない。MotionSegmentは受け取った量の約1/3を直ちに送り、残りを6～22 msに分割する。新しい報告・ボタン解放時に未送信の変位を送る。元の移動量の近似であり、ファームウェア変更ではない。
 
@@ -60,7 +60,7 @@ PowerShellで実行する。Windowsに標準の .NET Framework 4.x C# コンパ�
     .\Build.ps1
     Start-Process .\build\TrackPointChord.exe -ArgumentList '--selftest' -Wait -PassThru
 
-セルフテストの終了コードは 0 が成功。左右先押し順、250 ms境界、解放順、通常クリックの直接通過、後発押下・解放の対抑制、再押下時のフェイルオープン、状態リセット、および近似移動の変位保存を確認する。実機HID・アプリ別動作は別途検証が必要。本体・インストール状態の読み取り専用確認は、インストール済みフォルダーで Install.exe --check（成功は0）。
+セルフテストの終了コードは 0 が成功。左右先押し順、250 ms境界、解放順、通常クリックの直接通過、後発押下・解放の対抑制、再押下時のフェイルオープン、Raw InputとフックUPの順序の違い、フックUP欠落後の解除と再押下、状態リセット、および近似移動の変位保存を確認する。実機HID・アプリ別動作は別途検証が必要。本体・インストール状態の読み取り専用確認は、インストール済みフォルダーで Install.exe --check（成功は0）。
 
 ### 制約・安全性
 

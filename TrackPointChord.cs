@@ -18,6 +18,8 @@ public sealed class ChordButtons {
  public const long WindowMs=250;
  public int Held {get;private set;}
  public int Suppressed {get;private set;}
+ public int PhysicalHeld {get;private set;}
+ public bool Scrolling {get{return Active&&PhysicalHeld!=0;}}
  public bool Active {get;private set;}
  long firstAt;int firstBit;bool firstTarget;
  static int Bit(int msg){return (msg==0x201||msg==0x202)?1:2;}
@@ -31,6 +33,7 @@ public sealed class ChordButtons {
   int b=Bit(msg);bool down=IsDown(msg);
   if(down){
    if((Held&b)!=0)return (Suppressed&b)!=0;
+   Suppressed&=~b; // A new physical Down supersedes a missing old Up.
    if(Active){Active=false;firstTarget=false;} // new press: fail open
    if(Held==0){Held=b;firstBit=b;firstAt=at;firstTarget=target;return false;}
    bool possible=mayActivate&&MayChord(msg,at,target);
@@ -40,12 +43,14 @@ public sealed class ChordButtons {
   }
   bool suppress=(Suppressed&b)!=0;
   Suppressed&=~b;Held&=~b;
-  if(Held==0)Disconnect();else if(!Active)firstTarget=false;
+  if(Held==0){Active=false;firstBit=0;firstTarget=false;}else if(!Active)firstTarget=false;
   return suppress;
  }
+ // Raw Input is independent of the low-level hook, which can miss releases or be removed by Windows.
+ public void ObservePhysical(int msg){int b=Bit(msg);if(IsDown(msg)){PhysicalHeld|=b;return;}PhysicalHeld&=~b;Held&=~b;if(PhysicalHeld==0){Active=false;firstBit=0;firstTarget=false;}else if(!Active)firstTarget=false; }
  public void NoteRaw(int msg,long at,bool target){if(!Active&&IsDown(msg)&&Held==firstBit&&Bit(msg)==firstBit&&at>=firstAt&&at-firstAt<=45)firstTarget=target;}
  public void Disable(){firstTarget=false;Active=false;}
- public void Disconnect(){Held=0;Suppressed=0;Active=false;firstBit=0;firstTarget=false;}
+ public void Disconnect(){Held=0;Suppressed=0;PhysicalHeld=0;Active=false;firstBit=0;firstTarget=false;}
  public static bool SelfTest(){
   foreach(int a in new[]{1,2}){int b=3-a;
    foreach(int delay in new[]{0,1,70,120,249,250,251,1000})foreach(bool reverse in new[]{false,true}){
@@ -76,7 +81,22 @@ public sealed class ChordButtons {
    s.Input(Down(a),70,true,true);s.Disable();if(s.Input(Down(b),71,true,true)||s.Active)return false;
    s.Disconnect();if(s.Held!=0||s.Active||s.Suppressed!=0)return false;
   }
-  return true;
+  return PhysicalSelfTest();
+ }
+ static bool PhysicalSelfTest(){
+  foreach(int a in new[]{1,2}){int b=3-a;foreach(bool rawFirst in new[]{false,true})foreach(bool releaseSecondFirst in new[]{false,true}){
+   var c=new ChordButtons();c.Input(Down(a),0,true,true);c.ObservePhysical(Down(a));c.Input(Down(b),1,true,true);c.ObservePhysical(Down(b));if(!c.Scrolling)return false;
+   int r1=releaseSecondFirst?b:a,r2=3-r1;
+   if(rawFirst){c.ObservePhysical(Up(r1));c.ObservePhysical(Up(r2));if(c.Active||c.Scrolling||c.PhysicalHeld!=0)return false;}
+   if(c.Input(Up(r1),2,true,true)!=(r1==b)||c.Input(Up(r2),3,true,true)!=(r2==b))return false;
+   if(!rawFirst){c.ObservePhysical(Up(r1));c.ObservePhysical(Up(r2));}if(c.Scrolling||c.Held!=0||c.Suppressed!=0)return false;
+   // Both hook Up events lost: raw releases MUST immediately stop scrolling; next click is normal.
+   c.Input(Down(a),10,true,true);c.ObservePhysical(Down(a));c.Input(Down(b),11,true,true);c.ObservePhysical(Down(b));if(!c.Scrolling)return false;
+   c.ObservePhysical(Up(r1));c.ObservePhysical(Up(r2));if(c.Scrolling||c.Active||c.Held!=0||c.PhysicalHeld!=0)return false;
+   if(c.Input(Down(b),20,true,true))return false;c.ObservePhysical(Down(b));if(c.Input(Up(b),21,true,true))return false;c.ObservePhysical(Up(b));
+   if(c.Input(Down(a),22,true,true))return false;c.ObservePhysical(Down(a));if(!c.Input(Down(b),23,true,true))return false;c.ObservePhysical(Down(b));if(!c.Scrolling)return false;
+   c.Disconnect();if(c.Scrolling||c.PhysicalHeld!=0||c.Held!=0||c.Suppressed!=0)return false;
+  }}return true;
  }
 }
 public class TrackPointChord:NativeWindow, IDisposable {
@@ -135,7 +155,7 @@ public class TrackPointChord:NativeWindow, IDisposable {
  void EmitFine(int dx,int dy){if(dx!=0||dy!=0)Emit(0x2001,dx,dy);}
  void FinishMotion(bool release){if(motionTimer!=null)motionTimer.Change(Timeout.Infinite,Timeout.Infinite);int dx,dy;motion.Flush(out dx,out dy);if(syntheticMiddle)EmitFine(dx,dy);if(release){lastMotionTick=0;if(highRes){timeEndPeriod(1);highRes=false;}}}
  void AdvanceMotion(){int dx,dy;motion.Advance(watch.ElapsedTicks,out dx,out dy);if(syntheticMiddle)EmitFine(dx,dy);if(!motion.Pending)motionTimer.Change(Timeout.Infinite,Timeout.Infinite);}
- bool middle,syntheticMiddle,closed,lastMouseWasTarget,enabled=true;readonly ChordButtons buttons=new ChordButtons();bool chord{get{return buttons.Active;}}long lastTarget;int wheelX,wheelY,targetPhysicalHeld;
+ bool middle,syntheticMiddle,closed,lastMouseWasTarget,enabled=true;readonly ChordButtons buttons=new ChordButtons();bool chord{get{return buttons.Active;}}long lastTarget;int wheelX,wheelY;
  int middleDown,middleUp,middleMove,chordCount,chordMove,originalMiddleWheel,sendFail;
  Hook hookProc;IntPtr hook;
  static readonly UIntPtr marker=new UIntPtr(0x54504348);
@@ -148,7 +168,7 @@ public class TrackPointChord:NativeWindow, IDisposable {
   if(n>=0&&!closed){int msg=(int)w;int flags=Marshal.ReadInt32(l,12);
    if((flags&1)==0&&Flags(msg)!=0){
     long now=watch.ElapsedMilliseconds;bool target=enabled&&lastMouseWasTarget;bool was=chord;
-    int opposite=(msg==0x201||msg==0x202)?2:1;int oppositeVk=opposite==1?1:2;bool permit=target&&buttons.MayChord(msg,now,target)&&(targetPhysicalHeld&opposite)!=0&&(GetAsyncKeyState(oppositeVk)&0x8000)!=0&&ForegroundAllowed();
+    int opposite=(msg==0x201||msg==0x202)?2:1;int oppositeVk=opposite==1?1:2;bool permit=target&&buttons.MayChord(msg,now,target)&&(buttons.PhysicalHeld&opposite)!=0&&(GetAsyncKeyState(oppositeVk)&0x8000)!=0&&ForegroundAllowed();
     bool suppress=buttons.Input(msg,now,target,permit);
     if(!was&&chord){chordCount++;wheelX=wheelY=0;if(opposite==1)BeginRelease(opposite);}
     else if(was&&!chord){CancelRelease();wheelX=wheelY=0;}else if(releaseOp!=null&&(buttons.Held&releaseOp.Bit)==0)CancelRelease();
@@ -158,18 +178,18 @@ public class TrackPointChord:NativeWindow, IDisposable {
     int off=IntPtr.Size==8?24:20;ulong extra=IntPtr.Size==8?unchecked((ulong)Marshal.ReadInt64(l,off)):unchecked((uint)Marshal.ReadInt32(l,off));
     if(extra!=marker.ToUInt64())originalMiddleWheel++;
    }
-   if(msg==0x200&&(flags&1)==0&&enabled&&chord)return (IntPtr)1;
+   if(msg==0x200&&(flags&1)==0&&enabled&&buttons.Scrolling)return (IntPtr)1;
   }
   return CallNextHookEx(hook,n,w,l);
  }
- void RawButton(int msg,bool target){if(target){int bit=(msg==0x201||msg==0x202)?1:2;bool down=msg==0x201||msg==0x204;if(down)targetPhysicalHeld|=bit;else targetPhysicalHeld&=~bit;}buttons.NoteRaw(msg,watch.ElapsedMilliseconds,enabled&&target);}
+ void RawButton(int msg,bool target){if(target){bool was=chord;buttons.ObservePhysical(msg);if(was&&!chord){CancelRelease();wheelX=wheelY=0;}else if(releaseOp!=null&&(buttons.Held&releaseOp.Bit)==0)CancelRelease();}buttons.NoteRaw(msg,watch.ElapsedMilliseconds,enabled&&target);}
  void Move(int dx,int dy){if(dx==0&&dy==0)return;lastTarget=watch.ElapsedMilliseconds;
-  if(enabled&&chord){chordMove++;wheelX+=dx;wheelY+=dy;if(ReleaseReady())FlushWheel();}
+  if(enabled&&buttons.Scrolling){chordMove++;wheelX+=dx;wheelY+=dy;if(ReleaseReady())FlushWheel();}
 
  }
- void FlushWheel(){while(Math.Abs(wheelX)>=24){int s=Math.Sign(wheelX);Emit(0x1000,data:s*120);wheelX-=24*s;}while(Math.Abs(wheelY)>=24){int s=Math.Sign(wheelY);Emit(0x800,data:-s*120);wheelY-=24*s;}} void ResetInput(){CancelRelease();FinishMotion(true);if(syntheticMiddle)Emit(0x40);syntheticMiddle=false;middle=false;buttons.Disable();wheelX=wheelY=0;lastMouseWasTarget=false;} void Middle(bool down){if(down==middle)return;middle=down;if(down){middleDown++;syntheticMiddle=enabled&&ForegroundAllowed()&&Emit(0x20);if(syntheticMiddle&&!highRes)highRes=(timeBeginPeriod(1)==0);}else{middleUp++;FinishMotion(true);if(syntheticMiddle)Emit(0x40);syntheticMiddle=false;}}
+ void FlushWheel(){if(!enabled||!buttons.Scrolling){wheelX=wheelY=0;return;}while(Math.Abs(wheelX)>=24){int s=Math.Sign(wheelX);Emit(0x1000,data:s*120);wheelX-=24*s;}while(Math.Abs(wheelY)>=24){int s=Math.Sign(wheelY);Emit(0x800,data:-s*120);wheelY-=24*s;}} void ResetInput(){CancelRelease();FinishMotion(true);if(syntheticMiddle)Emit(0x40);syntheticMiddle=false;middle=false;buttons.Disable();wheelX=wheelY=0;lastMouseWasTarget=false;} void Middle(bool down){if(down==middle)return;middle=down;if(down){middleDown++;syntheticMiddle=enabled&&ForegroundAllowed()&&Emit(0x20);if(syntheticMiddle&&!highRes)highRes=(timeBeginPeriod(1)==0);}else{middleUp++;FinishMotion(true);if(syntheticMiddle)Emit(0x40);syntheticMiddle=false;}}
  protected override void WndProc(ref Message m){if(m.Msg==ReleaseStartMessage){if(!closed)StartRelease(m.WParam.ToInt32());return;}if(m.Msg==ReleaseDoneMessage){if(!closed)FinishRelease(m.WParam.ToInt32());return;}
- if(m.Msg==MotionMessage){Interlocked.Exchange(ref motionPosted,0);if(!closed)AdvanceMotion();return;}if(m.Msg==0xfe&&!closed&&m.WParam.ToInt32()==2&&Kind(m.LParam)>0){ResetInput();buttons.Disconnect();targetPhysicalHeld=0;kinds.Remove(m.LParam);IntPtr memory;if(pp.TryGetValue(m.LParam,out memory)){Marshal.FreeHGlobal(memory);pp.Remove(m.LParam);}} if(m.Msg==255&&!closed){uint size=0,hs=(uint)Marshal.SizeOf(typeof(Header));GetRawInputData(m.LParam,0x10000003,IntPtr.Zero,ref size,hs);
+ if(m.Msg==MotionMessage){Interlocked.Exchange(ref motionPosted,0);if(!closed)AdvanceMotion();return;}if(m.Msg==0xfe&&!closed&&m.WParam.ToInt32()==2&&Kind(m.LParam)>0){ResetInput();buttons.Disconnect();kinds.Remove(m.LParam);IntPtr memory;if(pp.TryGetValue(m.LParam,out memory)){Marshal.FreeHGlobal(memory);pp.Remove(m.LParam);}} if(m.Msg==255&&!closed){uint size=0,hs=(uint)Marshal.SizeOf(typeof(Header));GetRawInputData(m.LParam,0x10000003,IntPtr.Zero,ref size,hs);
  if(size>=hs+8&&size<65536){IntPtr b=Marshal.AllocHGlobal((int)size);
  try{if(GetRawInputData(m.LParam,0x10000003,b,ref size,hs)==size){var h=(Header)Marshal.PtrToStructure(b,typeof(Header));int k=Kind(h.dev);IntPtr p=IntPtr.Add(b,(int)hs);
  if(h.type==0&&size>=hs+24){int fl=Marshal.ReadInt16(p,4)&65535;bool target=k==1;if(target){lastTarget=watch.ElapsedMilliseconds;lastMouseWasTarget=true;}else if(h.dev!=IntPtr.Zero){lastMouseWasTarget=false;}if((fl&1)!=0)RawButton(0x201,target);if((fl&2)!=0)RawButton(0x202,target);if((fl&4)!=0)RawButton(0x204,target);if((fl&8)!=0)RawButton(0x205,target);if(target)Move(Marshal.ReadInt32(p,12),Marshal.ReadInt32(p,16));}
